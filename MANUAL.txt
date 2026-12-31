@@ -34,6 +34,29 @@ whole word, such as rain or p1. Use letters, digits and _ only. Capitals
 matter: p and P are different letters.
 
 
+GENERATING WORLDS
+
+"Generate" above the epistemic model makes a world for every combination of true
+and false letters. Click it, type for example
+
+    p, q, r
+
+and press "Generate worlds" or Enter. With n letters you get 2^n worlds, here 8.
+The first one has all letters true, the last one none.
+
+- 1 letter gives a line, 2 a square and 3 a cube. An edge of the cube joins
+  worlds that differ in one letter. 4 letters give two cubes, 5 give four, and
+  so on. You can type at most 8 letters, which is 256 worlds.
+- The worlds are called w_1, w_2 and so on. If those names are in use, the
+  numbers go on after the highest one.
+- Worlds that you already have stay. The new ones come to the right of them. One
+  press of "Undo" removes all new worlds.
+- No arrows are drawn, not even loops.
+- In network mode you can also use network propositions, such as aNb. The circles
+  do not show them, so some worlds then look the same. Click a world to see its
+  network.
+
+
 PRECONDITIONS OF EVENTS
 
 An event can only happen in worlds where its precondition is true. The
@@ -348,6 +371,7 @@ FILES
                       postconditions, the network and the product update
                       (Python)
     web\app.js        buttons, fields, undo, files
+    web\generate.js   the worlds of the Generate button
     web\network.js    the network propositions, and joining conditions
     web\graph.js      the drawings, and drawing with the mouse
     web\bundles.js    the bundles of "Bundle by event"

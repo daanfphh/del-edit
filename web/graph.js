@@ -200,6 +200,9 @@ function formulaText(text, { x, y }, agents = []) {
   return element;
 }
 
+// How far apart worlds with this text must be, with some room for their names.
+export function roomFor(text) { return 2 * size({ text }, false).w + 50; }
+
 function contains(node, isEvent, x, y, margin = 0) {
   const { w, h } = size(node, isEvent);
   const dx = x - node.x, dy = y - node.y;
@@ -697,7 +700,7 @@ export class GraphView {
   }
 
   zoom(factor, x = this.svg.clientWidth / 2, y = this.svg.clientHeight / 2) {
-    const scale = Math.max(0.2, Math.min(3, this.view.scale * factor));
+    const scale = Math.max(0.05, Math.min(3, this.view.scale * factor));
     const real = scale / this.view.scale;
     this.view = { scale, x: x - (x - this.view.x) * real, y: y - (y - this.view.y) * real };
     this.draw();
@@ -710,7 +713,7 @@ export class GraphView {
     this.draw();
     if (this.model.nodes.length && width) {
       const box = this.world.getBBox();
-      const scale = Math.max(0.2, Math.min(1.15, (width - 28) / box.width, (height - 28) / box.height));
+      const scale = Math.max(0.05, Math.min(1.15, (width - 28) / box.width, (height - 28) / box.height));
       this.view = { scale, x: width / 2 - (box.x + box.width / 2) * scale,
                     y: this.top + height / 2 - (box.y + box.height / 2) * scale };
       this.draw();

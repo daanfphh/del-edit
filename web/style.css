@@ -58,6 +58,12 @@ section.network.collapsed { flex: 0 0 auto; }
 .collapsed .bar { border-bottom: 0; }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--line); }
 .bar h2 { margin-right: auto; }
+@media (min-width: 1201px) and (max-width: 1500px) { #epistemic .bar { gap: 6px 4px; } #epistemic .bar > button { padding: 4px; } }
+#generate[aria-expanded=true] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+#generate-form { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+#generate-form input { flex: 1; min-width: 60px; }
+#generate-form p { flex: 1 0 100%; margin: 0; }
+#generate-form p:empty { display: none; }
 .switch { display: inline-flex; align-items: center; gap: 6px; margin-right: 6px; cursor: pointer; }
 .choice { display: inline-flex; align-items: center; gap: 6px; }
 .switch input { appearance: none; position: relative; width: 30px; height: 17px; margin: 0; border-radius: 9px; background: #929ca5; cursor: pointer; }

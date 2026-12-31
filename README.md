@@ -72,6 +72,8 @@ computers cannot reach it.
 ## What it can do
 
 - Draw worlds, events and arrows with the mouse, with undo, and save them in a file.
+- **Generate** worlds: type `p, q, r` and get the 8 worlds with all combinations of
+  true and false.
 - Use [formulas](#formulas) as preconditions of events. `K_a p` means that a knows p.
 - [Align a drawing](#align-and-export) with one click, and save it as a PNG image or as
   TikZ code for LaTeX.

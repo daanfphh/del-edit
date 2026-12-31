@@ -52,7 +52,14 @@
     <div class="bar">
       <h2>Epistemic model</h2>
       <button data-do="loops" title="Give every agent an arrow from every world to itself">Add all loops</button>
+      <button id="generate" aria-expanded="false" aria-controls="generate-form" title="Make a world for every combination of propositions">Generate</button>
       <button data-do="add" class="add">Add world</button>
+      <form id="generate-form" hidden>
+        <label for="generate-letters" class="label">Propositions</label>
+        <input id="generate-letters" placeholder="p, q, r" autocomplete="off" spellcheck="false">
+        <button class="primary">Generate worlds</button>
+        <p id="generate-error" class="error" role="status"></p>
+      </form>
     </div>
     <div class="canvas">
       <div class="export">

@@ -24,6 +24,7 @@ export const TOOL = {
     + "Implied arrows are not drawn.",
   network: false,
   checker: false,
+  generate: false,
   handleHelp: "Drag to a node that is at least as plausible.",
   arrowHelp: node => [
     `Point at ${node} and drag its blue dot to one that is at least as plausible.`,
