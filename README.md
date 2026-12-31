@@ -170,9 +170,8 @@ postcondition depends on the **Network reading rule** that you choose at the top
 | copy access | c also gets the access that b has, and b keeps it | `cNa := cNa or bNa` |
 | steal access | c gets the access that b has, and b loses all its access | `bNa := false, bNc := false, cNa := cNa or bNa` |
 
-With **steal access**, agents can also be hacked while they hack somebody. **Mutual hack**
-says what happens to their access to each other if a and b read each other, as in
-`(a:b, b:a)`:
+With **steal access**, a and b can also hack each other in one event, as in `(a:b, b:a)`.
+**Mutual hack** says what then happens to their access to each other:
 
 | Mutual hack | What happens |
 | --- | --- |
