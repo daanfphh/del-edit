@@ -72,13 +72,66 @@ computers cannot reach it.
 ## What it can do
 
 - Draw worlds, events and arrows with the mouse, with undo, and save them in a file.
-- Use formulas as preconditions of events. `K_a p` means that a knows p.
-- Save every drawing as a PNG image or as TikZ code for LaTeX.
+- Use [formulas](#formulas) as preconditions of events. `K_a p` means that a knows p.
+- [Align a drawing](#align-and-export) with one click, and save it as a PNG image or as
+  TikZ code for LaTeX.
 - Use reading actions: in the event `(a:b)`, agent a learns everything that b knows.
 - Group the worlds of the result per event with **Bundle by event**.
 - Change facts, check sentences and work with networks, as shown below.
 
-[MANUAL.txt](MANUAL.txt) explains all of this, including how to type formulas.
+[MANUAL.txt](MANUAL.txt) explains all of this in more detail.
+
+### Formulas
+
+You type formulas in preconditions, in postconditions and in the model checker. Each
+part can be written in several ways:
+
+| Meaning | Type one of these |
+| --- | --- |
+| p is true | `p` (a letter can also be a word, such as `rain` or `p1`) |
+| always true, never true | `true` or `⊤`, `false` or `⊥` |
+| not p | `not p`, `~p`, `!p`, `¬p` |
+| p and q | `p and q`, `p & q`, `p ∧ q` |
+| p or q | <code>p or q</code>, <code>p &#124; q</code>, <code>p ∨ q</code> |
+| if p then q | `p implies q`, `p -> q`, `p → q` |
+| agent a knows p | `K_a p`, `[a]p` |
+| p is possible for a | `M_a p`, `<a>p` |
+
+`not`, `K_a` and `M_a` go first, then `and`, then `or`, then `implies`. So `K_a p and q`
+means `(K_a p) and q`. Use brackets for another order, as in `K_a (p and q)`. You can put
+operators inside each other: `K_b (K_a p or K_a not p)` says that b knows that a knows
+whether p.
+
+Events have two more fields, with their own notation:
+
+| Field | Example | Meaning |
+| --- | --- | --- |
+| Reading | `(a:b)` | a reads b |
+| | `({a,b}:{c,d})` | a and b both read c and d |
+| | `(a:b, c:d)` | a reads b, while c reads d |
+| Postcondition | `q := not q` | q gets the other truth value |
+| | `p := true, r := K_a q` | p becomes true, and r becomes true exactly where a knows q |
+
+What is not included yet:
+
+- **A language for events.** You draw events, but you cannot use them inside a formula.
+  So you cannot type `[(a:b)]p`, "after a reads b, p is true". Compute the update and
+  check `p` in the result instead.
+- **Knowledge of groups.** There are no operators for common knowledge or distributed
+  knowledge.
+
+The [plausibility editor](#the-plausibility-editor) has extra operators for belief.
+
+### Align and export
+
+Every drawing has these buttons, also the result and the networks:
+
+- **Align** moves the worlds or events to an even grid, close to where you put them.
+- **Save PNG** saves the drawing as an image.
+- **TikZ code** gives code for the same drawing, to paste into a LaTeX document. You need
+  `\usepackage{tikz}` there.
+
+The colours of the model checker and the network propositions are kept in both.
 
 ### Events that change facts
 
@@ -101,16 +154,36 @@ on **Network** to draw who has access to whom. Every world has its own network, 
 propositions: `aNb` says that a has access to b. The editor shows them in blue. So
 agents can be uncertain about the network, or about whether they were hacked.
 
-For the event `(c:b)`, in which c reads b, the editor writes the conditions of the hack.
-You can change them:
-
-- The precondition `cNb` says that c needs access to b.
-- The postcondition `cNa := cNa or bNa` says that c also gets the access that b has.
-
 In the network windows, solid arrows are access in all worlds and dashed arrows only in
 some. New access is green. In this picture, b does not know whether c has access to it.
 
 ![Network mode: b does not know whether c has access to it](images/network.png)
+
+#### Hacking rules
+
+For an event such as `(c:b)`, in which c reads b, the editor writes the precondition and
+the postcondition of the hack. The precondition is `cNb`: c needs access to b. The
+postcondition depends on the **Network reading rule** that you choose at the top:
+
+| Rule | What happens if c reads b | Postcondition with agents a, b and c |
+| --- | --- | --- |
+| copy access | c also gets the access that b has, and b keeps it | `cNa := cNa or bNa` |
+| steal access | c gets the access that b has, and b loses all its access | `bNa := false, bNc := false, cNa := cNa or bNa` |
+
+With **steal access**, agents can also be hacked while they hack somebody. **Mutual hack**
+says what happens to their access to each other if a and b read each other, as in
+`(a:b, b:a)`:
+
+| Mutual hack | What happens |
+| --- | --- |
+| destructive | a and b lose access to each other |
+| canceling | a and b keep access to each other |
+
+In both cases they swap the access that they have to other agents.
+
+You can change the conditions by hand, for example to make your own rule. The update uses
+only the conditions that you see. **Add "hack failed" event** adds an event for the worlds
+where c has no access to b.
 
 ## The plausibility editor
 
