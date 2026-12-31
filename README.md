@@ -1,7 +1,7 @@
 # del-editor
 
-Vibe-coded GUI to create and edit epistemic models and calculate their products
-with event models. Creates TikZ images for use in LaTeX.
+Browser GUI with python back-end to create and edit epistemic models and calculate their products
+with event models. Creates TikZ images for use in LaTeX. Note: this software was created with AI-assitance.
 
 ![The DEL editor: an epistemic model, an event model and their product update](images/editor.png)
 
