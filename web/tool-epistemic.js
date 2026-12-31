@@ -23,6 +23,7 @@ export const TOOL = {
   bundleNote: "",                    // what an arrow between bundles means, if not as in app.js
   network: true,                     // the switch for who has access to whom
   checker: true,                     // the button that shows where a sentence is true
+  generate: true,                    // the button that makes a world for every combination of letters
   handleHelp: "Drag to another node to draw an arrow. Click for a loop.",
   arrowHelp: node => [
     `Point at ${node} and drag its blue dot to draw an arrow. Click the dot for a loop.`],

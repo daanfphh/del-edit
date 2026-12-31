@@ -2,10 +2,11 @@
 // undo, files, and asking the Python program for the update. Both tools use this
 // file; "epistemic" below is the plausibility model in the plausibility tool.
 
-import { GraphView, agentsOf, nameParts } from "./graph.js";
+import { GraphView, agentsOf, nameParts, roomFor } from "./graph.js";
 import { bundleByEvent } from "./bundles.js";
-import { LOOKS, accessArrows, accessParts, failure, joinPost, joinPre, letter, ownPost, ownPre, sortLetters,
+import { LOOKS, accessArrows, accessParts, failure, isAccess, joinPost, joinPre, letter, ownPost, ownPre, sortLetters,
          unsureOfOwnAccess } from "./network.js";
+import { combinations, readLetters } from "./generate.js";
 import { toPng, toTikz } from "./export.js";
 import { TOOL } from "./tool.js";
 
@@ -147,6 +148,46 @@ function addNode(name, place) {
   selection = { model: name, kind: "node", key: node.key };
   change(() => model.nodes.push(node));
   focusText(name);
+}
+
+// Add a world for every combination of these letters, right of what is drawn.
+// Returns what is wrong with the text, or "".
+function generateWorlds(text) {
+  const { letters, error } = readLetters(text);
+  if (error) return error;
+  const { nodes } = drawn.epistemic, { on } = drawn.network;
+  const wrong = letterError(letters);
+  if (wrong) return wrong;
+  const inNetwork = letters.filter(word => on && isAccess(word, drawn.agents));
+  const shown = words => words.filter(word => !inNetwork.includes(word)).join(", ");
+  const room = roomFor(shown(letters));
+  const worlds = combinations(letters, room);
+
+  // Number on after the last w_1, w_2, ... in the drawing.
+  let number = Math.max(0, ...nodes.map(node => Number(node.id.match(/^w_(\d+)$/)?.[1] ?? 0)));
+  const range = (list, key) => [Math.min(...list.map(n => n[key])), Math.max(...list.map(n => n[key]))];
+  let dx = 0, dy = 0;
+  if (nodes.length) {
+    const middle = list => { const [low, high] = range(list, "y"); return (low + high) / 2; };
+    dx = Math.max(...nodes.map(node => node.x + roomFor(node.text) / 2)) + room - range(worlds, "x")[0];
+    dy = middle(nodes) - middle(worlds);
+  }
+  const access = commonAccess().filter(name => !letters.includes(name));
+  selection = shownWorld = null;
+  change(() => nodes.push(...worlds.map(world => ({
+    key: `n${nextKey++}`, id: `w_${++number}`, text: shown(world.letters), reads: "", post: "",
+    access: [...access, ...world.letters.filter(word => inNetwork.includes(word))],
+    x: world.x + dx, y: world.y + dy,
+  }))));
+  return "";
+}
+
+// Is there a network proposition among these words that cannot be used now?
+function letterError(words) {
+  const self = drawn.agents.map(a => letter(a, a)).find(word => TOOL.network && words.includes(word));
+  const access = words.find(word => isAccess(word, drawn.agents));
+  return self ? `${self} is not used: every agent always has access to itself.`
+    : access && !drawn.network.on ? `${access} is a network proposition. Switch Network on to use it, or choose another name.` : "";
 }
 
 function setArrow(model, agent, from, to, wanted) {
@@ -542,12 +583,7 @@ function nodeDetails(name) {
                { typing: `${node.key} text`, keepDetails: true });
         showLetterError(value);
       }, { placeholder: "p, q" });
-  const showLetterError = value => {
-    const self = drawn.agents.map(a => letter(a, a)).find(word => splitLetters(value).includes(word));
-    const access = accessParts(value, drawn.agents).find(part => part.access)?.text;
-    error.textContent = self ? `${self} is not used: every agent always has access to itself.`
-      : access && !on ? `${access} is a network proposition. Switch Network on to use it, or choose another name.` : "";
-  };
+  const showLetterError = value => { error.textContent = letterError(splitLetters(value)); };
   const readingField = name === "event" && TOOL.readings
     ? [field("Reading", node.reads, value => { type("reads", value); checkFormula(node, error); },
              { placeholder: "nobody reads", title: TOOL.readingHelp })]
@@ -1118,6 +1154,22 @@ for (const name of ["network", "newNetwork"]) {
   });
 }
 if (TOOL.checker) for (const name of ["epistemic", "result"]) addChecker(name);
+$("generate").hidden = !TOOL.generate;
+function openGenerate(open) {
+  $("generate-form").hidden = !open;
+  $("generate").setAttribute("aria-expanded", open);
+  $("generate-error").textContent = "";
+  views.epistemic.fit();             // the drawing area has another height now
+  if (open) $("generate-letters").select();
+}
+document.querySelector("#generate-form label").after(colourful($("generate-letters")));
+$("generate").addEventListener("click", () => openGenerate($("generate-form").hidden));
+$("generate-letters").addEventListener("input", () => { $("generate-error").textContent = ""; });
+$("generate-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const error = generateWorlds($("generate-letters").value);
+  if (error) $("generate-error").textContent = error; else openGenerate(false);
+});
 $("network-switch").hidden = !TOOL.network;
 $("network-on").checked = false;
 $("network-on").addEventListener("change", () => {

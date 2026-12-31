@@ -26,6 +26,7 @@ FILES = {
     "/app.js": ("app.js", "text/javascript"),
     "/graph.js": ("graph.js", "text/javascript"),
     "/align.js": ("align.js", "text/javascript"),
+    "/generate.js": ("generate.js", "text/javascript"),
     "/network.js": ("network.js", "text/javascript"),
     "/bundles.js": ("bundles.js", "text/javascript"),
     "/export.js": ("export.js", "text/javascript"),
