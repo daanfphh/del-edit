@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEL product update</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <h1>DEL product update</h1>
+  <div class="agents" role="group" aria-label="Agents">
+    <span class="label">Agents</span>
+    <span id="agents"></span>
+    <form id="add-agent">
+      <input id="new-agent" size="6" placeholder="name" aria-label="Name of the new agent" autocomplete="off" spellcheck="false">
+      <button>Add agent</button>
+    </form>
+    <label id="network-switch" class="switch" title="Draw which agent has access to which agent">
+      <input id="network-on" type="checkbox" role="switch">Network
+    </label>
+    <label id="rule-choice" class="choice" hidden>Network reading rule
+      <select id="rule">
+        <option value="copy" title="If a reads b, a also gets the access that b has.">copy access</option>
+        <option value="steal" title="If a reads b, a gets the access that b has, and b loses it.">steal access</option>
+      </select>
+    </label>
+    <label id="mutual-choice" class="choice" hidden>Mutual hack
+      <select id="mutual">
+        <option value="destructive" title="If a and b hack each other, they lose access to each other.">destructive</option>
+        <option value="canceling" title="If a and b hack each other, they keep access to each other.">canceling</option>
+      </select>
+    </label>
+  </div>
+  <div class="file">
+    <button id="undo" title="Ctrl+Z">Undo</button>
+    <button id="redo" title="Ctrl+Y">Redo</button>
+    <button id="new">New</button>
+    <button id="example">Example</button>
+    <button id="open">Open file</button>
+    <button id="save">Save file</button>
+    <input id="file" type="file" accept=".json" hidden>
+  </div>
+</header>
+<p id="message" role="status" hidden></p>
+
+<main>
+  <div class="column">
+  <section id="epistemic">
+    <div class="bar">
+      <h2>Epistemic model</h2>
+      <button data-do="loops" title="Give every agent an arrow from every world to itself">Add all loops</button>
+      <button data-do="add" class="add">Add world</button>
+    </div>
+    <div class="canvas">
+      <div class="export">
+        <button data-do="align" title="Move everything to an even grid">Align</button>
+        <button data-do="png">Save PNG</button>
+        <button data-do="tikz">TikZ code</button>
+      </div>
+    </div>
+    <div class="details"></div>
+  </section>
+
+  <section id="network" class="network" hidden>
+    <div class="bar">
+      <h2>Network</h2>
+      <button data-do="all-worlds" hidden>Show all worlds</button>
+      <button data-do="collapse" aria-expanded="true">Collapse</button>
+    </div>
+    <div class="canvas">
+      <div class="export">
+        <button data-do="align" title="Move everything to an even grid">Align</button>
+        <button data-do="png">Save PNG</button>
+        <button data-do="tikz">TikZ code</button>
+      </div>
+    </div>
+    <div class="details"></div>
+  </section>
+  </div>
+
+  <div class="column">
+  <section id="event">
+    <div class="bar">
+      <h2>Event model</h2>
+      <button data-do="loops" title="Give every agent an arrow from every event to itself">Add all loops</button>
+      <button data-do="add" class="add">Add event</button>
+    </div>
+    <div class="canvas">
+      <div class="export">
+        <button data-do="align" title="Move everything to an even grid">Align</button>
+        <button data-do="png">Save PNG</button>
+        <button data-do="tikz">TikZ code</button>
+      </div>
+    </div>
+    <div class="details"></div>
+  </section>
+  </div>
+
+  <div class="column">
+  <section id="result">
+    <div class="bar">
+      <h2>Result</h2>
+      <label id="bundle-switch" class="switch" title="Show the new worlds as one bundle per event">
+        <input id="bundle" type="checkbox" role="switch">Bundle by event
+      </label>
+      <button id="update" class="primary">Compute product update</button>
+    </div>
+    <div class="canvas">
+      <div class="export">
+        <button data-do="align" title="Move everything to an even grid">Align</button>
+        <button data-do="png">Save PNG</button>
+        <button data-do="tikz">TikZ code</button>
+      </div>
+    </div>
+    <div class="details">
+      <p id="result-text"></p>
+      <button id="reuse" hidden>Use as the epistemic model</button>
+    </div>
+  </section>
+
+  <section id="newNetwork" class="network" hidden>
+    <div class="bar">
+      <h2>New network</h2>
+      <button data-do="all-worlds" hidden>Show all worlds</button>
+      <button data-do="collapse" aria-expanded="true">Collapse</button>
+    </div>
+    <div class="canvas">
+      <div class="export">
+        <button data-do="align" title="Move everything to an even grid">Align</button>
+        <button data-do="png">Save PNG</button>
+        <button data-do="tikz">TikZ code</button>
+      </div>
+    </div>
+    <div class="details"><p id="network-warning" class="warning" hidden></p>
+      <p id="network-text" class="hint"></p>
+      <p id="network-help" class="hint" hidden>Solid: access in all worlds. Dashed: only in some. Click a world or a bundle in the result to see its own network.</p>
+    </div>
+  </section>
+  </div>
+</main>
+
+<dialog id="tikz" aria-labelledby="tikz-title">
+  <h2 id="tikz-title">TikZ code</h2>
+  <p>Paste this into your LaTeX document. The preamble needs <code>\usepackage{tikz}</code><span id="tikz-symbols" hidden> and <code>\usepackage{amssymb}</code></span>.</p>
+  <textarea id="tikz-code" readonly spellcheck="false" aria-labelledby="tikz-title"></textarea>
+  <div class="row">
+    <button id="tikz-copy" class="primary">Copy code</button>
+    <button id="tikz-save">Save .tex file</button>
+    <span id="tikz-message" role="status"></span>
+    <button id="tikz-close" class="grow">Close</button>
+  </div>
+</dialog>
+</body>
+</html>

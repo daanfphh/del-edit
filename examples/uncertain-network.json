@@ -1,0 +1,313 @@
+{
+  "epistemic": {
+    "agents": [
+      "a",
+      "b",
+      "c"
+    ],
+    "worlds": [
+      {
+        "id": "w_1",
+        "true": [
+          "p",
+          "cNb",
+          "bNa"
+        ],
+        "x": 0,
+        "y": 0
+      },
+      {
+        "id": "w_2",
+        "true": [
+          "p",
+          "bNa"
+        ],
+        "x": 180,
+        "y": 0
+      },
+      {
+        "id": "w_3",
+        "true": [
+          "cNb",
+          "bNa"
+        ],
+        "x": 0,
+        "y": 180
+      },
+      {
+        "id": "w_4",
+        "true": [
+          "bNa"
+        ],
+        "x": 180,
+        "y": 180
+      }
+    ],
+    "arrows": [
+      {
+        "agent": "a",
+        "from": "w_1",
+        "to": "w_1"
+      },
+      {
+        "agent": "a",
+        "from": "w_1",
+        "to": "w_2"
+      },
+      {
+        "agent": "a",
+        "from": "w_1",
+        "to": "w_3"
+      },
+      {
+        "agent": "a",
+        "from": "w_1",
+        "to": "w_4"
+      },
+      {
+        "agent": "a",
+        "from": "w_2",
+        "to": "w_1"
+      },
+      {
+        "agent": "a",
+        "from": "w_2",
+        "to": "w_2"
+      },
+      {
+        "agent": "a",
+        "from": "w_2",
+        "to": "w_3"
+      },
+      {
+        "agent": "a",
+        "from": "w_2",
+        "to": "w_4"
+      },
+      {
+        "agent": "a",
+        "from": "w_3",
+        "to": "w_1"
+      },
+      {
+        "agent": "a",
+        "from": "w_3",
+        "to": "w_2"
+      },
+      {
+        "agent": "a",
+        "from": "w_3",
+        "to": "w_3"
+      },
+      {
+        "agent": "a",
+        "from": "w_3",
+        "to": "w_4"
+      },
+      {
+        "agent": "a",
+        "from": "w_4",
+        "to": "w_1"
+      },
+      {
+        "agent": "a",
+        "from": "w_4",
+        "to": "w_2"
+      },
+      {
+        "agent": "a",
+        "from": "w_4",
+        "to": "w_3"
+      },
+      {
+        "agent": "a",
+        "from": "w_4",
+        "to": "w_4"
+      },
+      {
+        "agent": "b",
+        "from": "w_1",
+        "to": "w_1"
+      },
+      {
+        "agent": "b",
+        "from": "w_1",
+        "to": "w_2"
+      },
+      {
+        "agent": "b",
+        "from": "w_2",
+        "to": "w_1"
+      },
+      {
+        "agent": "b",
+        "from": "w_2",
+        "to": "w_2"
+      },
+      {
+        "agent": "b",
+        "from": "w_3",
+        "to": "w_3"
+      },
+      {
+        "agent": "b",
+        "from": "w_3",
+        "to": "w_4"
+      },
+      {
+        "agent": "b",
+        "from": "w_4",
+        "to": "w_3"
+      },
+      {
+        "agent": "b",
+        "from": "w_4",
+        "to": "w_4"
+      },
+      {
+        "agent": "c",
+        "from": "w_1",
+        "to": "w_1"
+      },
+      {
+        "agent": "c",
+        "from": "w_1",
+        "to": "w_3"
+      },
+      {
+        "agent": "c",
+        "from": "w_3",
+        "to": "w_1"
+      },
+      {
+        "agent": "c",
+        "from": "w_3",
+        "to": "w_3"
+      },
+      {
+        "agent": "c",
+        "from": "w_2",
+        "to": "w_2"
+      },
+      {
+        "agent": "c",
+        "from": "w_2",
+        "to": "w_4"
+      },
+      {
+        "agent": "c",
+        "from": "w_4",
+        "to": "w_2"
+      },
+      {
+        "agent": "c",
+        "from": "w_4",
+        "to": "w_4"
+      }
+    ],
+    "actual": "w_1",
+    "network": {
+      "rule": "copy",
+      "mutual": "destructive",
+      "agents": [
+        {
+          "id": "a",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "b",
+          "x": 130,
+          "y": 0
+        },
+        {
+          "id": "c",
+          "x": 130,
+          "y": 110
+        }
+      ]
+    }
+  },
+  "event": {
+    "agents": [
+      "a",
+      "b",
+      "c"
+    ],
+    "events": [
+      {
+        "id": "e",
+        "pre": "cNb",
+        "reads": "(c:b)",
+        "post": "cNa := cNa or bNa",
+        "own": {
+          "pre": "true",
+          "post": ""
+        },
+        "x": 0,
+        "y": 0
+      },
+      {
+        "id": "e_0",
+        "pre": "not cNb",
+        "reads": "",
+        "post": "",
+        "x": 270,
+        "y": 0
+      }
+    ],
+    "arrows": [
+      {
+        "agent": "a",
+        "from": "e",
+        "to": "e"
+      },
+      {
+        "agent": "a",
+        "from": "e",
+        "to": "e_0"
+      },
+      {
+        "agent": "a",
+        "from": "e_0",
+        "to": "e"
+      },
+      {
+        "agent": "a",
+        "from": "e_0",
+        "to": "e_0"
+      },
+      {
+        "agent": "b",
+        "from": "e",
+        "to": "e"
+      },
+      {
+        "agent": "b",
+        "from": "e",
+        "to": "e_0"
+      },
+      {
+        "agent": "b",
+        "from": "e_0",
+        "to": "e"
+      },
+      {
+        "agent": "b",
+        "from": "e_0",
+        "to": "e_0"
+      },
+      {
+        "agent": "c",
+        "from": "e",
+        "to": "e"
+      },
+      {
+        "agent": "c",
+        "from": "e_0",
+        "to": "e_0"
+      }
+    ],
+    "actual": "e"
+  }
+}

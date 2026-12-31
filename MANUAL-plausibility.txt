@@ -1,0 +1,160 @@
+﻿PLAUSIBILITY EDITOR
+
+Draw a plausibility model and an event model for several agents, press a
+button, and get their action-priority update as a new plausibility model.
+
+This is the second program in this folder. It looks and works like the DEL
+editor. MANUAL.txt explains that one.
+
+
+RUNNING IT (WINDOWS)
+
+You need Python 3 and a browser. Nothing else has to be installed.
+
+1. If you downloaded a zip file: right-click it, choose "Extract All", then
+   "Extract".
+2. Open the folder that contains start_plausibility.py in File Explorer.
+3. Click in the address bar at the top, type  cmd  and press Enter.
+   A black window opens.
+4. Type  py start_plausibility.py  and press Enter. The editor opens in your
+   browser. If Windows does not know "py", type  python  instead of  py.
+5. Leave the black window open while you draw. Press Ctrl+C in it to stop.
+
+If the browser does not open by itself, go to http://127.0.0.1:8775/
+Both editors can be open at the same time. Each remembers its own drawing, and
+neither can open files saved by the other.
+
+
+ARROWS
+
+An a-arrow from w to v means: agent a finds v at least as plausible as w. So
+arrows point to the MORE plausible world. A two-way arrow means that the two are
+equally plausible. The same holds for events.
+
+- Loops are implied, so you cannot draw them.
+- Transitive arrows are implied: with arrows from u to v and from v to w you do
+  not need one from u to w.
+- Worlds that a's arrows do not link, directly or through other worlds, are
+  worlds that a can tell apart for certain.
+- If a's arrows do link two worlds, they must say which of the two is more
+  plausible. Arrows from u to v and from u to w alone are not enough: v and w
+  also have to be compared. The program tells you when this is missing.
+
+
+FORMULAS
+
+Letters, true, false, not, and, or, implies work as in MANUAL.txt. In the
+preconditions of events you can also use:
+
+    meaning                                type one of these
+    -------------------------------------  --------------------------------
+    a has the information that p           K_a p        [a]p
+    p is consistent with a's information   M_a p        <a>p
+    a believes p                           B_a p
+    a believes p, conditional on q         B_a^q p
+    a defeasibly knows p                   D_a p        []_a p
+    not D_a not p                          <>_a p
+    p is true, and false in every world    *_a p
+    that a finds strictly more plausible
+
+K_a p    p is true in every world that a's arrows link to this one, in whatever
+         direction.
+D_a p    p is true in every world that a finds at least as plausible as this
+         one. The article writes a box for D.
+B_a p    p is true in the worlds that a finds most plausible.
+B_a^q p  p is true in the most plausible worlds where q is true.
+
+Put brackets around a longer condition:  B_a^(q and r) p
+
+Order: not and the operators above go first, then and, then or, then implies.
+So  B_a p and q  means  (B_a p) and q.
+
+Words that start with K_, M_, B_ or D_ cannot be used as letters.
+
+Not included: formulas about what is true after an update, [A,e]F, degrees of
+belief, and events that change facts.
+
+A world or event called w_1 is drawn as w with a small, lower 1, also in the TikZ
+code. Reading actions such as (a:b) only exist in the DEL editor.
+
+
+THE ACTION-PRIORITY UPDATE
+
+- The new worlds are the pairs (w,e) where the precondition of event e is true
+  at world w. (w,e) has the same true letters as w.
+- Agent a finds (v,f) at least as plausible as (w,e) in two cases:
+    1. a finds f strictly more plausible than e, and a's arrows link w and v; or
+    2. a finds e and f equally plausible, and v at least as plausible as w.
+  So the events count first, and the old order decides between equal events.
+- You do not have to choose an actual world or an actual event. To choose one,
+  click it and tick "Actual world" or "Actual event". Untick it to choose none.
+- If you choose both, the new actual world is the pair of the two. The
+  precondition of the actual event must then be true at the actual world.
+  Otherwise there is no update.
+- If you choose only one, or none, all new worlds and arrows are computed in the
+  same way, and the result has no actual world.
+- If no event can happen in any world, there is no update.
+
+The result is drawn with few arrows. The implied ones are left out, so a missing
+arrow does not always mean that there is no relation.
+
+
+BUNDLE BY EVENT
+
+The switch "Bundle by event" above the result works as in the DEL editor (see
+MANUAL.txt): one circle per event e, with all new worlds (w,e) in it. Only the
+arrows between the bundles mean something else. They follow the two cases of the
+update:
+
+- One-way a-arrow from bundle e to bundle f: a finds (v,f) strictly more
+  plausible than (w,e) whenever a's arrows linked w and v in the old model.
+- a-arrows both ways: a finds e and f equally plausible, so the old order decides.
+  (v,f) is at least as plausible as (w,e) exactly when v was at least as
+  plausible as w.
+- Transitive arrows are implied here too: with arrows from e to f and from f to
+  g, the one from e to g is not drawn. It is one-way if one of the two is.
+- The arrows of several agents can share a line. If the line from e to f says a, b
+  and the one back says b, then a has a one-way arrow and b has arrows both ways.
+- If a cannot compare any world in e with one in f, there is no arrow.
+
+
+EVENT MODELS FROM THE ARTICLE
+
+- Revisable public announcement of q (Figure 9): events e with q and f with
+  not q, and an arrow from f to e for all agents. e is the actual event.
+- Private announcement of q to a group (Figure 11): events e with q and f with
+  true, and an arrow from e to f for the agents outside the group.
+- Conservative upgrade by q, for one agent a (section 4.4): as the first one,
+  with *_a q in e and not *_a q in f.
+
+The Example button shows Figure 8 (b lied that p, and a trusts b) with the
+revisable public announcement of q.
+
+
+CREDIT
+
+The definitions of the models, the formulas and the update, the way they are
+drawn, and the example come from sections 4.3 and 4.4 of:
+
+    Alexandru Baltag and Bryan Renne, "Dynamic Epistemic Logic",
+    The Stanford Encyclopedia of Philosophy (Winter 2016 Edition),
+    Edward N. Zalta (ed.),
+    https://plato.stanford.edu/archives/win2016/entries/dynamic-epistemic/
+
+What this program calls an event model is called a plausibility action model in
+the article. The article credits the action-priority update to Baltag and Smets
+(2008).
+
+The article is copyright (c) 2016 by its authors and is not included here.
+This program was made separately. The authors and the encyclopedia have not
+checked or endorsed it, and any mistakes in it are not theirs.
+
+
+FILES
+
+    start_plausibility.py        starts this editor
+    engine\plausibility.py       the plausibility order and the update (Python)
+    engine\test_plausibility.py  tests:  py -m unittest engine.test_plausibility
+    web\tool-plausibility.js     texts, example and settings of this editor
+
+The other files are shared with the DEL editor.

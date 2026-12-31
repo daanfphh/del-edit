@@ -1,0 +1,358 @@
+﻿DEL EDITOR
+
+Draw an epistemic model and an event model, press a button, and get their
+product update as a new epistemic model.
+
+This folder also has a second editor, for plausibility models. See
+MANUAL-plausibility.txt.
+
+
+RUNNING IT (WINDOWS)
+
+You need Python 3 and a browser. Nothing else has to be installed.
+
+1. If you downloaded a zip file: right-click it, choose "Extract All", then
+   "Extract".
+2. Open the folder that contains start.py in File Explorer.
+3. Click in the address bar at the top, type  cmd  and press Enter.
+   A black window opens.
+4. Type  py start.py  and press Enter. The editor opens in your browser.
+   If Windows does not know "py", type  python start.py  instead.
+5. Leave the black window open while you draw. Press Ctrl+C in it to stop.
+
+If the browser does not open by itself, go to http://127.0.0.1:8765/
+
+
+WORLDS AND LETTERS
+
+For each world, type the letters that are true there, separated by commas:
+
+    p, q
+
+Every letter you leave out is false at that world. A letter can also be a
+whole word, such as rain or p1. Use letters, digits and _ only. Capitals
+matter: p and P are different letters.
+
+
+PRECONDITIONS OF EVENTS
+
+An event can only happen in worlds where its precondition is true. The
+precondition is a formula. You can write each part in several ways:
+
+    meaning              type one of these
+    -------------------  ------------------------------
+    p is true            p
+    always true          true       ⊤
+    never true           false      ⊥
+    not p                not p      ~p      !p      ¬p
+    p and q              p and q    p & q   p ∧ q
+    p or q               p or q     p | q   p ∨ q
+    if p then q          p implies q   p -> q   p → q
+    agent a knows p      K_a p      [a]p
+    p is possible for a  M_a p      <a>p
+
+K_a p is true at a world if p is true in every world that a's arrows lead to
+from there. M_a p is true if p is true in at least one of them. M_a p means
+the same as not K_a not p. If agent a has no arrows from a world, K_a of
+anything is true there and M_a of anything is false.
+
+Order: not, K_a and M_a go first, then and, then or, then implies.
+Use brackets for another order:
+
+    K_a p and q          means  (K_a p) and q
+    K_a (p and q)        a knows both
+    not p or q           means  (not p) or q
+    p -> q -> r          means  p -> (q -> r)
+
+Examples:
+
+    true                          an event that can always happen
+    p and not K_a p               p is true, but a does not know it
+    K_a p or K_a not p            a knows whether p
+    K_b (K_a p or K_a not p)      b knows that a knows whether p
+
+The words not, and, or, implies, true and false, and names that start with
+K_ or M_, cannot be used as letters.
+
+A blue word such as aNb is a network proposition. It is made of two agents with
+an N between them, and it is reserved for "Network mode", see below.
+
+
+MODEL CHECKER
+
+The button with the checkmark at the top left of the epistemic model and of the
+result shows where a sentence is true. Click it, type a sentence and press
+"Check" or Enter. Worlds where it is true become green, the others red.
+
+- You write sentences in the same way as preconditions, see above.
+- A letter that you did not write at any world is false everywhere.
+- If you change the model, the colours go away. Press "Check" again. Moving
+  worlds changes nothing.
+- With "Bundle by event" on, the dots in closed bundles are coloured too.
+- Save PNG and TikZ code include the colours.
+- Click the checkmark again to close the field and remove the colours.
+
+Sentences about what is true after an event, such as [(a:b)]p, cannot be checked
+yet. Compute the update and check the sentence in the result instead.
+
+
+READING ACTIONS
+
+An event can also be a reading action, in which agents learn everything that
+other agents know. Click the event and fill in the field "Reading":
+
+    (a:b)                a reads b
+    ({a,b}:{c,d})        a reads c and d, and so does b
+    (a:b, c:{a,d})       a reads b, while c reads a and d
+    leave it empty       nobody reads
+
+- The precondition stays a separate field. A plain reading action has the
+  precondition true, and is then drawn with only the reading, such as (a:b).
+  With another precondition the event shows both, as in  p; (a:b).
+- Every agent also reads itself, so (a:b) means the same as (a:{a,b}).
+- After the event, a keeps an arrow between two worlds only if a and all agents
+  that a reads had that arrow. All agents read at the same moment, so they read
+  what the others knew before the event.
+- Agents know what they read. So a can only have an arrow between two events in
+  which a reads the same agents. Otherwise you get a message.
+- Loops matter here: if b has no loop at a world and a reads b, a loses its loop
+  there too. Press "Add all loops" if your drawing leaves them out.
+
+    everybody sees the reading  one event with (a:b), and loops for all agents
+    secret hacking of a by b    events e with (b:a) and f with no reading, an
+                                a-arrow both ways between them, and all loops.
+                                e is the actual event.
+
+To see one, press "Open file" and choose examples\hacking.json, then compute
+the update: c reads b.
+
+
+POSTCONDITIONS: EVENTS THAT CHANGE FACTS
+
+An event can change which letters are true. Click the event and fill in the
+field "Postcondition":
+
+    q := not q                q gets the other truth value
+    p := true                 p becomes true
+    p := false, r := K_a q    p becomes false, and r becomes true exactly where
+                              a knows q
+    leave it empty            no fact changes
+
+- The left side is one letter. The right side is any formula that you can use as
+  a precondition. Put a comma or a semicolon between two changes.
+- The formulas are about the situation before the event. So in the new world
+  (w,e), q is true exactly if the formula after q := was true at w.
+- All changes of an event happen at the same moment: p := q, q := p swaps the
+  two.
+- Letters that you do not mention keep their truth value.
+- The precondition still says where the event can happen. The event is drawn
+  with its precondition (or reading) on top, then a thin line, and below that
+  each change on its own line.
+- An event can have a postcondition and a reading. Agents then read what the
+  others knew before the event.
+- Agents only notice a change as far as the arrows between the events allow.
+  If b confuses the event with one that changes nothing, b does not know that
+  anything changed.
+- Postconditions can also change the network, see "Network mode".
+
+To see one, press "Open file" and choose examples\light-switch.json, then
+compute the update: the light q goes off, and everybody knows it. "Use as the
+epistemic model" and another update turn it on again.
+
+
+NAMES WITH A NUMBER
+
+A world or event called w_1 is drawn as w with a small, lower 1, also in the PNG
+and in the TikZ code (w_{1}). This only works for numbers: w_a stays w_a.
+
+
+NETWORK MODE
+
+The switch "Network" at the top adds a network: who has access to whom, and so
+who can hack whom. The window "Network" is below the epistemic model, and "New
+network" is below the result.
+
+Every world has its own network. It consists of propositions that are true
+there:
+
+    aNb          a has access to b (a network arrow from a to b)
+
+The editor shows these propositions in blue, because they are reserved: every
+pair of agents has one. If a word turns blue while you type, you wrote about the
+network. Every agent always has access to itself, so aNa is not used. With the
+switch off, you get a message if you use aNb.
+
+You can use them everywhere: in preconditions, postconditions and the model
+checker. For example, K_b cNb says that b knows that c has access to b.
+
+Seeing and drawing the network
+
+- Normally the window shows all worlds together. A solid arrow is access in all
+  worlds, a dashed arrow only in some.
+- Click a world to see its own network. The title says which world it is. Click an
+  empty spot in the model, or press "Show all worlds", to see all of them again.
+- Drag the blue dot of c to b to give c access to b. This changes the worlds that
+  you see: the world you clicked, or all worlds.
+- You can also type cNb at "True letters" of a world. The circles in the drawing
+  do not show the network propositions, only the other letters.
+- A new world starts with the access that all other worlds agree on. The network
+  is stored in the worlds, so without a world you cannot draw one.
+- For the new network, click a world in the result. With "Bundle by event" on,
+  click a bundle for all worlds of that event, or a world in an open bundle.
+- New access is green and thicker, also in the PNG and in the TikZ code. It is
+  new compared to the world before the event.
+- Scroll inside a column to see the window below. While a column can scroll, hold
+  Ctrl and scroll to zoom. "Collapse" hides the network and leaves its title.
+
+What a reading does
+
+If you type a reading at an event, the editor writes its conditions for you. For
+(c:b), with agents a, b and c and the rule "copy access":
+
+    Precondition     cNb                  the hack needs access
+    Postcondition    cNa := cNa or bNa    c also gets the access that b has
+
+The update uses only these conditions. There are no other rules for networks.
+
+- What you type yourself is kept next to it: with p as your precondition, it
+  becomes  p and cNb.
+- If an event has several readings, it only happens where all of them have access.
+- If you change the reading, the rule or the agents, the conditions change too.
+- You can change the conditions by hand. The event then keeps your version, also
+  if you change the reading or the rule. "Generate again" goes back.
+- The reading itself does not look at the network, only the precondition does. If
+  you remove cNb from it, c also reads b in worlds without access.
+- In worlds without access the event cannot happen. To include a failed hack,
+  press "Add hack failed event". It adds an event with the precondition not cNb
+  and no reading or change, with loops for all agents. At first everybody can
+  tell the two events apart. Draw arrows between them for agents who cannot. The
+  hacker always notices the difference, because agents know what they read.
+
+Next to the switch you choose the "Network reading rule". It says what happens
+to the network if c reads b:
+
+    copy access    c gets the access of b, and b keeps it
+    steal access   c gets the access of b, and b loses it
+
+In both cases, a reading without access cannot happen. The "hack failed" event
+stands for an attempt that does nothing.
+
+Details of "steal access":
+
+- b loses its access to all other agents, also to c. c keeps its access to b.
+- All readings in one event happen at once, starting from the old network. So
+  with (c:b, d:b), c and d both get the access of b.
+- If a and b hack each other, as in (a:b, b:a), they swap their access to others.
+  "Mutual hack" says what happens to their access to each other:
+
+    destructive    they lose access to each other
+    canceling      they also steal the access that the other has to itself, so
+                   they keep access to each other
+
+- "Mutual hack" makes a difference whenever a hacker is hacked in the same event.
+  With (c:a, a:b), c gets the old access of a in both cases, and a gets that of b.
+  But a loses its access to b if you choose destructive, and keeps it if you
+  choose canceling.
+
+Knowing your own access
+
+Agents do not have to know their own access. If an agent has an arrow between two
+worlds in which it has different access, the network window says so. The
+update works in the same way.
+
+Older files
+
+Files from before every world had its own network still open. Every world then
+gets the network of the file, and readings get their conditions.
+
+To see all this, press "Open file" and choose examples\uncertain-network.json,
+then compute the update. Agent b does not know whether c has access to it. After
+the hack, c knows whether p, and b does not know whether it was hacked.
+
+For hacking along a path, switch the network on and press "Example": c has access
+to b, and b to a. After the hack (c:b), c also has access to a. Then press "Use as
+the epistemic model" and use (c:a).
+
+
+THE PRODUCT UPDATE
+
+- The new worlds are the pairs (w,e) where the precondition of event e is true
+  at world w.
+- (w,e) has the same true letters as w, except for the letters that the
+  postcondition of e changes.
+- Agent a has an arrow from (w,e) to (v,f) if a has an arrow from w to v and
+  an arrow from e to f. For reading actions, see above.
+- You do not have to choose an actual world or an actual event. To choose one,
+  click it and tick "Actual world" or "Actual event". Untick it to choose none.
+- If you choose both, the new actual world is the pair of the two. The
+  precondition of the actual event must then be true at the actual world.
+  Otherwise there is no update.
+- If you choose only one, or none, all new worlds and arrows are computed in the
+  same way, and the result has no actual world.
+- If no event can happen in any world, there is no update.
+
+Arrows count exactly as you draw them. Loops are not added unless you draw
+them or press "Add all loops".
+
+
+BUNDLE BY EVENT
+
+The switch "Bundle by event" above the result shows one circle, a bundle, for
+each event e. It holds all new worlds (w,e).
+
+- A closed bundle shows a small grey drawing of the model inside. Click the
+  bundle to open it, and click next to the worlds to close it again.
+- You can drag bundles, and also the worlds in an open bundle.
+- Arrows inside a bundle are drawn in full when it is open.
+- One arrow of agent a from bundle e to bundle f stands for all arrows from
+  (w,e) to (v,f) where a had an arrow from w to v before the update. If a reads
+  others in e, they must have had that arrow too. Nothing is lost this way. If
+  there are no such arrows, no arrow is drawn between the bundles.
+- The bundle with the actual world has a double circle.
+- An event that cannot happen in any world has no bundle.
+- Save PNG and TikZ code give what you see. "Use as the epistemic model" always
+  takes the whole model, without bundles.
+
+
+CREDIT
+
+The definitions of the models and of the product update, the way they are
+drawn, and the private announcement example come from:
+
+    Alexandru Baltag and Bryan Renne, "Dynamic Epistemic Logic",
+    The Stanford Encyclopedia of Philosophy (Winter 2016 Edition),
+    Edward N. Zalta (ed.),
+    https://plato.stanford.edu/archives/win2016/entries/dynamic-epistemic/
+
+Used here: the private announcement and action models (section 3.1), Kripke
+models and their truth conditions (Appendix A), and events that change facts,
+with the light switch example (Appendix G, part 2). What this program calls
+an event model is called an action model in the article.
+
+The article is copyright (c) 2016 by its authors and is not included here.
+This program was made separately. The authors and the encyclopedia have not
+checked or endorsed it, and any mistakes in it are not theirs.
+
+The reading actions, their notation and their update come from sections 4 and 6
+of:
+
+    Alexandru Baltag and Sonja Smets, "Learning What Others Know",
+    https://arxiv.org/abs/2109.07255
+
+
+FILES
+
+    start.py          starts the editor and answers the page
+    examples\         drawings for the "Open file" button
+    engine\           the formulas, the model checker, the reading actions, the
+                      postconditions, the network and the product update
+                      (Python)
+    web\app.js        buttons, fields, undo, files
+    web\network.js    the network propositions, and joining conditions
+    web\graph.js      the drawings, and drawing with the mouse
+    web\bundles.js    the bundles of "Bundle by event"
+    web\align.js      the Align button
+    web\export.js     PNG images and TikZ code
+    web\tool-epistemic.js  texts, example and settings of this editor
+    web\index.html    the parts of the page
+    web\style.css     colours and sizes

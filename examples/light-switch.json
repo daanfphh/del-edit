@@ -1,0 +1,99 @@
+{
+  "epistemic": {
+    "agents": [
+      "a",
+      "b"
+    ],
+    "worlds": [
+      {
+        "id": "w",
+        "true": [
+          "p",
+          "q"
+        ],
+        "x": 0,
+        "y": 0
+      },
+      {
+        "id": "v",
+        "true": [
+          "q"
+        ],
+        "x": 0,
+        "y": 150
+      }
+    ],
+    "arrows": [
+      {
+        "agent": "a",
+        "from": "w",
+        "to": "w"
+      },
+      {
+        "agent": "b",
+        "from": "w",
+        "to": "w"
+      },
+      {
+        "agent": "a",
+        "from": "w",
+        "to": "v"
+      },
+      {
+        "agent": "b",
+        "from": "w",
+        "to": "v"
+      },
+      {
+        "agent": "a",
+        "from": "v",
+        "to": "w"
+      },
+      {
+        "agent": "b",
+        "from": "v",
+        "to": "w"
+      },
+      {
+        "agent": "a",
+        "from": "v",
+        "to": "v"
+      },
+      {
+        "agent": "b",
+        "from": "v",
+        "to": "v"
+      }
+    ],
+    "actual": "w"
+  },
+  "event": {
+    "agents": [
+      "a",
+      "b"
+    ],
+    "events": [
+      {
+        "id": "e",
+        "pre": "true",
+        "reads": "",
+        "post": "q := not q",
+        "x": 0,
+        "y": 0
+      }
+    ],
+    "arrows": [
+      {
+        "agent": "a",
+        "from": "e",
+        "to": "e"
+      },
+      {
+        "agent": "b",
+        "from": "e",
+        "to": "e"
+      }
+    ],
+    "actual": "e"
+  }
+}
